@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Agroviator</title>
+    <link rel="stylesheet" href="/css/login.css">
+</head>
+<body>
+<div class="container">
+    <div class="logo">
+        <img src="/img/logo.png" alt="Agroviator" class="logo-img">
+        <p>Serviços com Drones Agrícolas</p>
+    </div>
+
+    <!-- Mensagem de sucesso após cadastro -->
+    <div th:if="${param.sucesso}" class="alert alert-success">
+        ✅ Cadastro realizado com sucesso! Faça login.
+    </div>
+
+    <!-- Mensagem de logout -->
+    <div th:if="${param.logout}" class="alert alert-success">
+        👋 Logout realizado com sucesso!
+    </div>
+
+    <!-- Mensagem de erro -->
+    <div th:if="${erro}" class="alert alert-error" th:text="${erro}"></div>
+
+    <form th:action="@{/login}" method="post">
+        <div class="form-group">
+            <label for="email">E-mail:</label>
+            <input type="email" id="email" name="email" required placeholder="seu@email.com">
+        </div>
+
+        <div class="form-group">
+            <label for="senha">Senha:</label>
+            <input type="password" id="senha" name="senha" required placeholder="Sua senha">
+        </div>
+
+        <button type="submit" class="btn">Entrar</button>
+    </form>
+
+    <div class="divider"></div>
+
+    <div class="links">
+        <a th:href="@{/cadastro}"> Criar conta</a>
+        <a th:href="@{/}"> Página inicial</a>
+    </div>
+</div>
+</body>
+</html>

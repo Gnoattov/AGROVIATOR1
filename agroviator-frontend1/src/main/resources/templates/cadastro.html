@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro - Agroviator</title>
+    <link rel="stylesheet" href="/css/cadastro.css">
+</head>
+<body>
+<div class="container">
+    <div class="logo">
+        <img src="/img/logo.png" alt="Agroviator" class="logo-img">
+        <p>Cadastro de Agricultor</p>
+    </div>
+
+    <!-- Mensagem de erro -->
+    <div th:if="${erro}" class="alert alert-error" th:text="${erro}"></div>
+
+    <!-- Mensagem de sucesso -->
+    <div th:if="${sucesso}" class="alert alert-success" th:text="${sucesso}"></div>
+
+    <form action="/cadastrar" method="post">
+        <!-- Dados Pessoais -->
+        <div class="form-section">
+            <h3>📋 Dados Pessoais</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nome">Nome Completo *</label>
+                    <input type="text" id="nome" name="nome" required placeholder="Seu nome completo">
+                </div>
+                <div class="form-group">
+                    <label for="cpf">CPF *</label>
+                    <input type="text" id="cpf" name="cpf" required placeholder="000.000.000-00" maxlength="14">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="telefone">Telefone *</label>
+                    <input type="tel" id="telefone" name="telefone" required placeholder="(00) 00000-0000">
+                </div>
+                <div class="form-group">
+                    <label for="dataNascimento">Data de Nascimento</label>
+                    <input type="date" id="dataNascimento" name="dataNascimento">
+                </div>
+            </div>
+        </div>
+
+        <!-- Dados de Acesso -->
+        <div class="form-section">
+            <h3>🔐 Dados de Acesso</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="email">E-mail *</label>
+                    <input type="email" id="email" name="email" required placeholder="seu@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="confirmarEmail">Confirmar E-mail *</label>
+                    <input type="email" id="confirmarEmail" required placeholder="confirme.seu@email.com">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="senha">Senha *</label>
+                    <input type="password" id="senha" name="senha" required placeholder="Mínimo 8 caracteres" minlength="8">
+                    <div class="password-strength">
+                        <div class="strength-bar"></div>
+                        <span class="strength-text">Força da senha</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="confirmarSenha">Confirmar Senha *</label>
+                    <input type="password" id="confirmarSenha" required placeholder="Digite a senha novamente">
+                </div>
+            </div>
+        </div>
+
+        <!-- Dados da Propriedade -->
+        <div class="form-section">
+            <h3>🏡 Dados da Propriedade</h3>
+            <div class="form-group">
+                <label for="nomePropriedade">Nome da Propriedade *</label>
+                <input type="text" id="nomePropriedade" name="nomePropriedade" required placeholder="Ex: Fazenda Boa Esperança">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tamanhoPropriedade">Tamanho (hectares) *</label>
+                    <input type="number" id="tamanhoPropriedade" name="tamanhoPropriedade" required placeholder="Ex: 150" step="0.1" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="tipoCultura">Cultura Principal *</label>
+                    <select id="tipoCultura" name="tipoCultura" required>
+                        <option value="">Selecione a cultura</option>
+                        <option value="soja">Soja</option>
+                        <option value="milho">Milho</option>
+                        <option value="cafe">Café</option>
+                        <option value="cana">Cana-de-Açúcar</option>
+                        <option value="algodao">Algodão</option>
+                        <option value="trigo">Trigo</option>
+                        <option value="arroz">Arroz</option>
+                        <option value="feijao">Feijão</option>
+                        <option value="hortifruti">Hortifruti</option>
+                        <option value="outras">Outras</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="enderecoPropriedade">Endereço da Propriedade *</label>
+                <input type="text" id="enderecoPropriedade" name="enderecoPropriedade" required placeholder="Estrada, KM, Município - Estado">
+            </div>
+
+            <div class="form-group">
+                <label for="experienciaAgricola">Experiência em Agricultura *</label>
+                <select id="experienciaAgricola" name="experienciaAgricola" required>
+                    <option value="">Selecione sua experiência</option>
+                    <option value="iniciante">Iniciante (0-2 anos)</option>
+                    <option value="intermediario">Intermediário (3-10 anos)</option>
+                    <option value="experiente">Experiente (10+ anos)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Termos e Condições -->
+        <div class="form-section">
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="termos" required>
+                <label for="termos">
+                    Concordo com os <a href="/termos" target="_blank">Termos de Uso</a> e
+                    <a href="/privacidade" target="_blank">Política de Privacidade</a> *
+                </label>
+            </div>
+
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="newsletter" name="newsletter">
+                <label for="newsletter">
+                    Desejo receber novidades sobre agricultura de precisão e promoções
+                </label>
+            </div>
+        </div>
+
+        <button type="submit" class="btn">
+            <span class="btn-text"> Cadastrar Agricultor</span>
+            <span class="btn-loading" style="display: none;">⏳ Cadastrando...</span>
+        </button>
+    </form>
+
+    <div class="divider"></div>
+
+    <div class="links">
+        <a href="/login">↩ Já tem conta? Faça login</a>
+        <a href="/">🏠 Página inicial</a>
+    </div>
+</div>
+
+<script>
+    // Validação de CPF
+    document.getElementById('cpf').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length <= 11) {
+            value = value.replace(/(\d{3})(\d)/, '$1.$2');
+            value = value.replace(/(\d{3})(\d)/, '$1.$2');
+            value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+        }
+        e.target.value = value;
+    });
+
+    // Validação de telefone
+    document.getElementById('telefone').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length <= 11) {
+            value = value.replace(/(\d{2})(\d)/, '($1) $2');
+            value = value.replace(/(\d{5})(\d)/, '$1-$2');
+        }
+        e.target.value = value;
+    });
+
+    // Validação de confirmação de email
+    document.getElementById('confirmarEmail').addEventListener('blur', function() {
+        const email = document.getElementById('email').value;
+        const confirmarEmail = this.value;
+
+        if (email !== confirmarEmail) {
+            this.style.borderColor = '#c62828';
+            alert('Os e-mails não coincidem!');
+        } else {
+            this.style.borderColor = '#2E8B57';
+        }
+    });
+
+    // Validação de confirmação de senha
+    document.getElementById('confirmarSenha').addEventListener('blur', function() {
+        const senha = document.getElementById('senha').value;
+        const confirmarSenha = this.value;
+
+        if (senha !== confirmarSenha) {
+            this.style.borderColor = '#c62828';
+            alert('As senhas não coincidem!');
+        } else {
+            this.style.borderColor = '#2E8B57';
+        }
+    });
+
+    // Força da senha
+    document.getElementById('senha').addEventListener('input', function(e) {
+        const strengthBar = document.querySelector('.strength-bar');
+        const strengthText = document.querySelector('.strength-text');
+        const password = e.target.value;
+
+        let strength = 0;
+        if (password.length >= 8) strength += 25;
+        if (password.match(/[a-z]/)) strength += 25;
+        if (password.match(/[A-Z]/)) strength += 25;
+        if (password.match(/[0-9]/)) strength += 25;
+
+        strengthBar.style.width = strength + '%';
+
+        if (strength < 50) {
+            strengthBar.style.background = '#c62828';
+            strengthText.textContent = 'Senha fraca';
+        } else if (strength < 75) {
+            strengthBar.style.background = '#ed8936';
+            strengthText.textContent = 'Senha média';
+        } else {
+            strengthBar.style.background = '#2E8B57';
+            strengthText.textContent = 'Senha forte';
+        }
+    });
+
+    // Loading no botão de submit
+    document.querySelector('form').addEventListener('submit', function() {
+        const btn = document.querySelector('.btn');
+        const btnText = document.querySelector('.btn-text');
+        const btnLoading = document.querySelector('.btn-loading');
+
+        btnText.style.display = 'none';
+        btnLoading.style.display = 'inline';
+        btn.disabled = true;
+    });
+</script>
+</body>
+</html>

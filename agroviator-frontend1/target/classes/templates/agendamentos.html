@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendamentos - Agroviator</title>
+    <link rel="stylesheet" href="/css/agendamentos.css">
+</head>
+<body>
+<!-- Cabeçalho -->
+<header class="header">
+    <div class="container">
+        <div class="logo-container">
+            <img src="/img/logo.png" alt="Agroviator" class="logo-img">
+        </div>
+        <div class="user-info">
+            <div class="user-welcome">
+                <span class="welcome-text">Olá, <strong th:text="${usuario.nome}">Usuário</strong>!</span>
+                <span class="user-role">Agricultor</span>
+            </div>
+            <div class="header-actions">
+                <a th:href="@{/dashboard}" class="btn btn-outline">
+                    📊 Dashboard
+                </a>
+                <a th:href="@{/logout}" class="btn btn-primary">
+                    🚪 Sair
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Conteúdo Principal -->
+<main class="agendamentos">
+    <div class="container">
+        <!-- Sistema de Abas -->
+        <div class="tabs-container">
+            <div class="tabs">
+                <div class="tab active" onclick="openTab('agendar')">
+                    <div class="tab-icon">🚁</div>
+                    <span>Agendar Serviço</span>
+                </div>
+                <div class="tab" onclick="openTab('minhas-fazendas')">
+                    <div class="tab-icon">🏡</div>
+                    <span>Minhas Propriedades</span>
+                </div>
+                <div class="tab" onclick="openTab('meus-agendamentos')">
+                    <div class="tab-icon">📅</div>
+                    <span>Meus Agendamentos</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 1: Agendar Serviço -->
+        <div id="agendar" class="tab-content active">
+            <div class="section-header">
+                <h1>Agendar Serviço com Drone Agrícola</h1>
+                <p class="section-description">Agende serviços especializados de pulverização, monitoramento e mapeamento com nossa frota de drones agrícolas</p>
+            </div>
+
+            <!-- Alertas -->
+            <div id="agendamentoAlert" class="alert" style="display: none;"></div>
+
+            <form id="agendamentoForm" class="agendamento-form">
+                <div class="form-section">
+                    <h3>📋 Informações do Serviço</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fazenda">Selecione a Propriedade:</label>
+                            <select id="fazenda" name="fazendaId" required>
+                                <option value="">-- Selecione uma propriedade --</option>
+                                <!-- Propriedades serão carregadas dinamicamente -->
+                                <option th:if="${usuario.nomePropriedade}" th:value="${usuario.id}" th:text="${usuario.nomePropriedade}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="tipoServico">Serviço com Drone:</label>
+                            <select id="tipoServico" name="tipoServico" required>
+                                <option value="">-- Selecione o serviço --</option>
+                                <option value="pulverizacao_drone">🚁 Pulverização com Drone</option>
+                                <option value="monitoramento_drone">📡 Monitoramento com Drone</option>
+                                <option value="mapeamento_drone">🗺️ Mapeamento com Drone</option>
+                                <option value="semeadura_drone">🌱 Semeadura com Drone</option>
+                                <option value="analise_solo_drone">🧪 Análise de Solo com Drone</option>
+                                <option value="irrigacao_precisa_drone">💧 Irrigação de Precisão</option>
+                                <option value="controle_pragas_drone">🐛 Controle de Pragas com Drone</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="areaServico">Área a ser atendida (hectares):</label>
+                        <input type="number" id="areaServico" name="areaServico" required
+                               placeholder="Ex: 50" step="0.1" min="1"
+                               th:attr="max=${usuario.tamanhoPropriedade != null ? usuario.tamanhoPropriedade : 150}">
+                        <small class="form-help">Área máxima disponível: <span th:text="${usuario.tamanhoPropriedade != null ? usuario.tamanhoPropriedade : '150'}"></span> hectares</small>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>📅 Data e Horário</h3>
+                    <div class="calendar-section">
+                        <div class="calendar-header">
+                            <button type="button" class="calendar-nav" onclick="changeMonth(-1)">
+                                ‹ Mês Anterior
+                            </button>
+                            <h3 id="currentMonth">Outubro 2025</h3>
+                            <button type="button" class="calendar-nav" onclick="changeMonth(1)">
+                                Próximo Mês ›
+                            </button>
+                        </div>
+                        <div id="calendar" class="calendar">
+                            <!-- Calendário será gerado via JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="time-section">
+                        <label>Selecione o Horário:</label>
+                        <div id="timeSlots" class="time-slots">
+                            <!-- Horários serão gerados via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <input type="hidden" id="selectedDate" name="selectedDate">
+                <input type="hidden" id="selectedTime" name="selectedTime">
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-large">
+                        <span class="btn-text"> Confirmar Agendamento</span>
+                        <span class="btn-loading" style="display: none;">⏳ Agendando...</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ABA 2: Minhas Propriedades -->
+        <div id="minhas-fazendas" class="tab-content">
+            <div class="section-header">
+                <h1>Minhas Propriedades</h1>
+                <button class="btn btn-primary" onclick="openModal('addFarmModal')">
+                    ➕ Adicionar Propriedade
+                </button>
+            </div>
+
+            <div id="farmsList" class="farms-grid">
+                <!-- Propriedade do usuário -->
+                <div class="farm-card" th:if="${usuario.nomePropriedade}">
+                    <div class="farm-header">
+                        <h3 th:text="${usuario.nomePropriedade}">Fazenda Boa Esperança</h3>
+                        <span class="farm-badge">Principal</span>
+                    </div>
+                    <div class="farm-info">
+                        <div class="info-item">
+                            <span class="info-label">🌍 Tamanho:</span>
+                            <span class="info-value" th:text="${usuario.tamanhoPropriedade + ' hectares'}">150 hectares</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">🌱 Cultura:</span>
+                            <span class="info-value" th:text="${usuario.tipoCultura}">Soja e Milho</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">📍 Endereço:</span>
+                            <span class="info-value" th:text="${usuario.enderecoPropriedade}">Estrada Rural, KM 12</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">📞 Contato:</span>
+                            <span class="info-value" th:text="${usuario.telefone}">(11) 99999-9999</span>
+                        </div>
+                    </div>
+                    <div class="farm-actions">
+                        <button class="btn btn-outline btn-small">✏️ Editar</button>
+                        <button class="btn btn-outline btn-small">🗑️ Remover</button>
+                    </div>
+                </div>
+
+                <!-- Estado vazio -->
+                <div class="empty-state" th:unless="${usuario.nomePropriedade}">
+                    <div class="empty-icon">🏡</div>
+                    <h3>Nenhuma propriedade cadastrada</h3>
+                    <p>Adicione sua primeira propriedade para começar a agendar serviços</p>
+                    <button class="btn btn-primary" onclick="openModal('addFarmModal')">
+                        ➕ Adicionar Propriedade
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 3: Meus Agendamentos -->
+        <div id="meus-agendamentos" class="tab-content">
+            <div class="section-header">
+                <h1>Meus Agendamentos</h1>
+                <div class="filter-actions">
+                    <select id="filterStatus" onchange="filterAppointments()">
+                        <option value="all">Todos os status</option>
+                        <option value="agendado">Agendados</option>
+                        <option value="confirmado">Confirmados</option>
+                        <option value="concluido">Concluídos</option>
+                        <option value="cancelado">Cancelados</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="appointmentsList" class="appointments-list">
+                <!-- Agendamentos serão carregados dinamicamente -->
+                <div class="empty-state">
+                    <div class="empty-icon">📅</div>
+                    <h3>Nenhum agendamento encontrado</h3>
+                    <p>Você ainda não fez nenhum agendamento. Comece agora!</p>
+                    <button class="btn btn-primary" onclick="openTab('agendar')">
+                         Agendar Serviço
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Modal para Adicionar Propriedade -->
+<div id="addFarmModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Adicionar Nova Propriedade</h3>
+            <button class="close-btn" onclick="closeModal('addFarmModal')">×</button>
+        </div>
+        <form id="addFarmForm" class="modal-form">
+            <div class="form-group">
+                <label for="nome">Nome da Propriedade:</label>
+                <input type="text" id="nome" name="nome" required placeholder="Ex: Fazenda Boa Esperança">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tamanho">Tamanho (hectares):</label>
+                    <input type="number" id="tamanho" name="tamanho" step="0.1" required placeholder="Ex: 150.5">
+                </div>
+                <div class="form-group">
+                    <label for="tipoCultura">Cultura Principal:</label>
+                    <select id="tipoCultura" name="tipoCultura" required>
+                        <option value="">Selecione a cultura</option>
+                        <option value="soja">Soja</option>
+                        <option value="milho">Milho</option>
+                        <option value="cafe">Café</option>
+                        <option value="cana">Cana-de-Açúcar</option>
+                        <option value="algodao">Algodão</option>
+                        <option value="trigo">Trigo</option>
+                        <option value="outras">Outras</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="endereco">Endereço Completo:</label>
+                <input type="text" id="endereco" name="endereco" required placeholder="Ex: Estrada Rural, KM 12, Município - Estado">
+            </div>
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-primary"> Salvar Propriedade</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal('addFarmModal')">❌ Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-left">
+                <p>Tecnologia para agricultura de precisão</p>
+            </div>
+            <div class="footer-center">
+                <div class="footer-links">
+                    <a href="/suporte" class="footer-link">📞 Suporte</a>
+                    <a href="/duvidas" class="footer-link">❓ Dúvidas</a>
+                    <a href="/termos" class="footer-link">📄 Termos</a>
+                </div>
+            </div>
+            <div class="footer-right">
+                <div class="contact-info">
+                    <p>📧 contato@agroviator.com</p>
+                    <p>📱 (11) 99999-9999</p>
+                </div>
+            </div>
+        </div>
+        <div class="footer-copyright">
+            &copy; 2025 Agroviator. Todos os direitos reservados.
+        </div>
+    </div>
+</footer>
+
+<script src="/js/agendamentos.js"></script>
+</body>
+</html>
